@@ -1,35 +1,29 @@
---[[ 
-    CoordinateCollector.lua
-    Captura la posición del jugador y la guarda en una tabla
---]]
-
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
-local savedPositions = {} -- Aquí guardaremos las coordenadas
+local UserInputService = game:GetService("UserInputService")
+local savedPositions = {}
 
--- Función para capturar la posición actual del jugador
+-- Espera hasta que el personaje se cargue
+player.CharacterAdded:Wait()
+local character = player.Character
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+-- Función para capturar la posición
 local function capturePosition()
-    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-        local pos = player.Character.HumanoidRootPart.Position
+    if rootPart then
+        local pos = rootPart.Position
         table.insert(savedPositions, pos)
+        -- Mensaje en consola del ejecutor
         print("Posición guardada:", pos)
     end
 end
 
--- Conectamos la función a una tecla (por ejemplo "C")
-local UserInputService = game:GetService("UserInputService")
-UserInputService.InputBegan:Connect(function(input, gameProcessedEvent)
-    if gameProcessedEvent then return end
+-- Conectamos la tecla C
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
     if input.KeyCode == Enum.KeyCode.C then
         capturePosition()
     end
 end)
 
--- Función para listar posiciones guardadas
-local function listPositions()
-    for i, pos in ipairs(savedPositions) do
-        print(i, pos)
-    end
-end
-
--- Llamar listPositions() en la consola para verlas
+print("Coordinate Collector listo. Presiona C para guardar coordenadas.")
